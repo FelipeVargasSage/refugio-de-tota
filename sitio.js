@@ -14,11 +14,14 @@ const dia=$('inicio'),cielos=q('.cielo img'),tierras=q('.tierra img'),textos=q('
 const h1=document.querySelector('h1'),sol=$('sol'),est=$('estrellas'),ven=$('ventana'),barra=$('barra');
 function portada(){
  const t=avance(dia)*3,W=escena.offsetWidth,H=corto();
- for(let i=1;i<4;i++){const o=suave(i-.8,i-.15,t);cielos[i].style.opacity=o;tierras[i].style.opacity=o}
+ for(let i=1;i<4;i++){const o=suave(i-.8,i-.15,t);cielos[i].style.opacity=o;tierras[i].style.opacity=i===1?o*(1-suave(1.86,1.98,t)):o}
+ tierras[0].style.opacity=1-suave(1.86,1.98,t);
  h1.style.transform=`translateY(${suave(.1,.95,t)*62}vh)`;h1.style.visibility=t>.98?'hidden':'visible';
- const s=cl(t/2.25);
- sol.style.transform=`translate(${W*(.7-.45*s)}px,${H*(.5-.36*Math.sin(Math.PI*(s*.93+.07))+suave(.6,1,s)*.16)}px)`;
- sol.style.color=t>1.4?'#ffd08a':'#ffe08a';sol.style.setProperty('--giro',quieto?'0deg':t*22+'deg');sol.style.visibility=t>2.4?'hidden':'visible';
+ // El sol sube hasta el mediodia, baja al resplandor real de la foto de la tarde (48,8% y 32,3% de la foto) y se esconde tras las montanas.
+ const foto=document.querySelector('.foto'),fh=foto.offsetHeight,fx=W/2+(.488-.5)*fh*4/3,fy=foto.offsetTop+.3227*fh,baja=suave(1,2,t),cae=suave(2.12,2.6,t);
+ const sx=W*(.7-.12*suave(0,1,t)),sy=H*(.42-.2*suave(0,1,t));
+ sol.style.transform=`translate(${sx+(fx-sx)*baja}px,${sy+(fy-sy)*baja+cae*fh*.17}px)`;
+ sol.style.color=t>1.62?'#e9573a':'#ffe08a';sol.style.setProperty('--giro',quieto?'0deg':t*22+'deg');sol.style.visibility=t>2.62?'hidden':'visible';
  est.style.opacity=suave(2.3,2.85,t);
  const v=suave(2.4,2.9,t);ver(ven,v);ven.style.transform=quieto?'':`translateY(${(1-v)*60}px)`;
  textos.forEach((e,i)=>ver(e,cl(1.75-Math.abs(t-i)*3.6)));
