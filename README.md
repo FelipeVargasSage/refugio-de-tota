@@ -8,4 +8,4 @@ Sitio: https://felipevargassage.github.io/refugio-de-tota/
 - `estilos.css`: diseño. Los colores están al inicio, en `:root`.
 - `sitio.js`: animaciones, visor de fotos, menú e idioma.
 - `img/`: fotos. Para cambiar una, reemplaza el archivo y conserva el nombre.
-- `fuentes/`: Caprasimo y Figtree, con licencia SIL Open Font License.
+- `fuentes/`: Gloock y Figtree, con licencia SIL Open Font License.

@@ -4,19 +4,21 @@ const $=i=>document.getElementById(i),q=s=>[...document.querySelectorAll(s)];
 document.documentElement.classList.add('js');
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),suave=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
-const avance=e=>cl(-e.getBoundingClientRect().top/(e.offsetHeight-innerHeight));
+// La escena mide el alto grande de la pantalla (sin barras del navegador) y no cambia cuando las barras se esconden: asi nada salta.
+const escena=document.querySelector('.escena'),alto=()=>escena.offsetHeight,corto=()=>$('regla').offsetHeight||innerHeight;
+const avance=e=>cl(-e.getBoundingClientRect().top/(e.offsetHeight-alto()));
 const ver=(e,o)=>{e.style.opacity=o;e.style.visibility=o?'visible':'hidden'};
 
 // --- portada: un dia en el valle ---
 const dia=$('inicio'),cielos=q('.cielo img'),tierras=q('.tierra img'),textos=q('.textos>div'),postes=q('.cerca button');
 const h1=document.querySelector('h1'),sol=$('sol'),est=$('estrellas'),ven=$('ventana'),barra=$('barra');
 function portada(){
- const t=avance(dia)*3,W=innerWidth,H=innerHeight;
+ const t=avance(dia)*3,W=escena.offsetWidth,H=corto();
  for(let i=1;i<4;i++){const o=suave(i-.8,i-.15,t);cielos[i].style.opacity=o;tierras[i].style.opacity=o}
  h1.style.transform=`translateY(${suave(.1,.95,t)*62}vh)`;h1.style.visibility=t>.98?'hidden':'visible';
  const s=cl(t/2.25);
  sol.style.transform=`translate(${W*(.7-.45*s)}px,${H*(.5-.36*Math.sin(Math.PI*(s*.93+.07))+suave(.6,1,s)*.16)}px)`;
- sol.style.background=t>1.4?'#ff8a3c':'#ffd873';sol.style.visibility=t>2.4?'hidden':'visible';
+ sol.style.color=t>1.4?'#ffd08a':'#ffe08a';sol.style.setProperty('--giro',quieto?'0deg':t*22+'deg');sol.style.visibility=t>2.4?'hidden':'visible';
  est.style.opacity=suave(2.3,2.85,t);
  const v=suave(2.4,2.9,t);ver(ven,v);ven.style.transform=quieto?'':`translateY(${(1-v)*60}px)`;
  textos.forEach((e,i)=>ver(e,cl(1.75-Math.abs(t-i)*3.6)));
@@ -29,13 +31,13 @@ function cieloNocturno(){
  let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;c.fillStyle='#fff';
  for(let i=0;i<Math.min(420,w*h/2200);i++){c.globalAlpha=.25+r()*.75;const z=r();c.beginPath();c.arc(r()*w,r()*h*.86,z>.95?1.7:.5+z*.6,0,7);c.fill()}
 }
-postes.forEach((b,i)=>b.addEventListener('click',()=>scrollTo({top:dia.offsetTop+(dia.offsetHeight-innerHeight)*i/3,behavior:quieto?'auto':'smooth'})));
+postes.forEach((b,i)=>b.addEventListener('click',()=>scrollTo({top:dia.offsetTop+(dia.offsetHeight-alto())*i/3,behavior:quieto?'auto':'smooth'})));
 
 // --- la leyenda de la laguna ---
 const lag=$('laguna'),relatos=q('.relato>div'),verdes=q('.verde'),svg=$('cuento');
 const figura=(x,y,c,brazos)=>`<g transform="translate(${x} ${y})"><path d="M-21 0 L0 -56 21 0Z" fill="${c}"/>${brazos?`<path d="M-4 -40 L-26 -70 M4 -40 L28 -72" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`:''}<circle cy="-66" r="11" fill="#5a2c12"/><path d="M-11 -70 h22" stroke="#ffd24a" stroke-width="5"/><path d="M-6 -73 l-4 -15 M0 -74 v-18 M6 -73 l4 -15" stroke="${c}" stroke-width="5" stroke-linecap="round"/></g>`;
 $('gente').innerHTML=figura(250,552,'#17386b')+figura(296,552,'#b3412b')+figura(342,556,'#f3e2b8')+figura(396,574,'#c8452b',true)+figura(1100,554,'#b3412b')+figura(1150,552,'#17386b')+figura(1052,566,'#6a2f6e',true);
-function encuadre(){const a=innerWidth/innerHeight;if(a>1.25)svg.setAttribute('viewBox','0 0 1440 900');else{const w=880,h=Math.max(w/a,900);svg.setAttribute('viewBox',`284 ${1110-h} ${w} ${h}`)}}
+function encuadre(){const W=escena.offsetWidth,H=alto(),a=W/H;if(H<480&&a>1.25){const w=1560,h=w/a;svg.setAttribute('viewBox',`-400 ${Math.min(1290,900+(H-corto())*w/W)-h} ${w} ${h}`)}else if(a>1.25)svg.setAttribute('viewBox','0 0 1440 900');else{const w=880,h=Math.max(w/a,900);const e=w/W,cif=document.querySelector('.cifras').offsetHeight+(H-corto())+46;svg.setAttribute('viewBox',`284 ${Math.min(1290,872+cif*e)-h} ${w} ${h}`)}}
 function leyenda(){
  const t=avance(lag)*3;
  relatos.forEach((e,i)=>ver(e,cl(1.75-Math.abs(t-i)*3.6)));
@@ -47,7 +49,7 @@ function leyenda(){
  $('esmeralda').style.opacity=t>1.6?1-suave(2.2,2.4,t):0;
  const llena=suave(2.15,2.85,t);$('agua').setAttribute('transform',`translate(${quieto?0:Math.sin(t*6)*12} ${880-llena*326})`);
  const v=suave(2.3,2.9,t);verdes.forEach(e=>e.setAttribute('opacity',v));$('cieloAgua').setAttribute('opacity',v);$('isla').setAttribute('opacity',suave(2.6,2.95,t));
- $('solCuento').setAttribute('fill',t>2.5?'#ffd24a':'#c8452b');
+ $('solCuento').setAttribute('fill',t>2.5?'#ffe08a':'#c8452b');$('solCuento').style.setProperty('--giro',quieto?'0deg':t*18+'deg');
  ver(document.querySelector('.cifras'),suave(2.7,2.95,t));
 }
 
@@ -89,6 +91,6 @@ let pend=false;
 const pinta=()=>{pend=false;portada();leyenda();camino()};
 const pide=()=>{if(!pend){pend=true;requestAnimationFrame(pinta)}};
 addEventListener('scroll',pide,{passive:true});
-addEventListener('resize',()=>{cieloNocturno();encuadre();pide()});
+let medida='';addEventListener('resize',()=>{const m=escena.offsetWidth+'x'+alto();if(m!==medida){medida=m;cieloNocturno();encuadre()}pide()});
 cieloNocturno();encuadre();pinta();
 }
